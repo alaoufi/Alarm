@@ -7,7 +7,7 @@
 • إدارة أدوية بجدولة دقيقة وسجلّ جرعات.
 • نسخ احتياطي ومزامنة Google Drive.
 • يعمل دون إنترنت، قفل بيومتري، و١٤ لغة.
-تجربة مجانية ١٠ أيام ثم اشتراك.
+التطبيق متاح بالكامل كتوزيع APK مباشر، دون اشتراك أو شراء داخل التطبيق.
 
 ## English (first release)
 Reliable reminders & alarms you won't miss:
@@ -16,4 +16,4 @@ Reliable reminders & alarms you won't miss:
 • Medication management with precise scheduling and a dose log.
 • Backups and Google Drive sync.
 • Works offline, biometric lock, and 14 languages.
-10-day free trial, then a subscription.
+The app is fully available as a direct APK, with no subscription or in-app purchase.

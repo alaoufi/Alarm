@@ -36,10 +36,8 @@ Alerts is an Arabic-first reminders and alarm app built to fire reliably — eve
 • 14 languages, elegant themes and colors, a detailed user guide, and a "Today" board.
 
 ——
-Trial & subscription:
-• 10-day free trial with all features.
-• Then a monthly, semi-annual, or yearly subscription via Google Play.
-• When a subscription ends, all your data is kept safe and returns as soon as you renew.
-• Subscriptions renew automatically and can be cancelled anytime in the Play Store.
+Availability:
+• All features are fully available in the direct APK release.
+• No subscription or in-app purchase is required.
 
 Feedback and suggestions: alaoufi@gmail.com
