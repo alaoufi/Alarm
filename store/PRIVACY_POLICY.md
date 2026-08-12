@@ -12,8 +12,6 @@ _Last updated: 2026_
 
 **Permissions:** The app requests notifications, exact-alarm scheduling, and (optionally) microphone (for voice notes), all used solely to provide the reminder features on your device.
 
-**Payments:** Subscriptions are processed by **Google Play Billing**. The developer does not receive or store your payment details.
-
 **Data deletion:** Uninstalling the app, or clearing its data, removes all local data. Removing the app's Drive backup deletes the cloud copy.
 
 **Children:** The app is not directed at children and does not knowingly collect data from anyone.
@@ -31,8 +29,6 @@ _Last updated: 2026_
 **مزامنة Google Drive الاختيارية:** إن فعّلت المزامنة السحابية، يرفع التطبيق نسخة مشفّرة من بياناتك إلى **حساب Google Drive الخاصّ بك** (مجلّد بيانات التطبيق). تذهب هذه البيانات إلى حسابك فقط، ولا يملك المطوّر أي وصول إليها. يمكنك إيقاف المزامنة وحذف النسخة في أي وقت.
 
 **الأذونات:** يطلب التطبيق الإشعارات وجدولة المنبّهات الدقيقة و(اختياريًّا) الميكروفون (للملاحظات الصوتية)، وكلّها لتقديم مزايا التذكير على جهازك فقط.
-
-**المدفوعات:** تُعالَج الاشتراكات عبر **فوترة قوقل بلاي**. لا يستقبل المطوّر أو يخزّن بيانات دفعك.
 
 **حذف البيانات:** إلغاء تثبيت التطبيق أو مسح بياناته يزيل كل البيانات المحليّة. حذف نسخة Drive يزيل النسخة السحابية.
 
