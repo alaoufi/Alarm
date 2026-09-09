@@ -540,6 +540,8 @@ class S {
     'sub_manage': 'إدارة الاشتراك',
     'sub_unavailable':
         'متجر قوقل بلاي غير متاح على هذا الجهاز، فلا يمكن إتمام الاشتراك.',
+    'sub_load_failed':
+        'تعذّر تحميل خطط الاشتراك (قد لا يكون التطبيق منشورًا على المتجر بعد). إن كنت المالك، استخدم «فتح المطوّر» بالأسفل.',
     'sub_auto_note':
         'يُفعَّل الاشتراك آليًّا بمجرّد إتمام الدفع من قوقل بلاي. يتجدّد تلقائيًّا ويمكن إلغاؤه في أي وقت من متجر بلاي.',
     'sub_processing': 'جارٍ فتح نافذة الدفع…',
@@ -1063,6 +1065,8 @@ class S {
     'sub_manage': 'Manage subscription',
     'sub_unavailable':
         'Google Play is not available on this device, so subscribing is not possible.',
+    'sub_load_failed':
+        'Could not load subscription plans (the app may not be published on the store yet). If you are the owner, use "Developer unlock" below.',
     'sub_auto_note':
         'Your subscription activates automatically once payment completes on Google Play. It renews automatically and can be cancelled anytime in the Play Store.',
     'sub_processing': 'Opening checkout…',

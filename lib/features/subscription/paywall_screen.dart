@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
@@ -18,6 +20,23 @@ class PaywallScreen extends StatefulWidget {
 class _PaywallScreenState extends State<PaywallScreen> {
   final _sub = SubscriptionService.instance;
   bool _busy = false;
+  bool _waited = false; // مرّت مهلة تحميل الخطط دون نتيجة؟
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    // لا تُبقِ مؤشّر التحميل يدور للأبد: بعد 8 ثوانٍ اعرض رسالة بديلة.
+    _timer = Timer(const Duration(seconds: 8), () {
+      if (mounted) setState(() => _waited = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   /// ترتيب العرض ووصف كل خطّة.
   static const _order = [
@@ -164,11 +183,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
                   if (!_sub.storeAvailable)
                     _notice(scheme, s.t('sub_unavailable'))
-                  else if (sorted.isEmpty)
+                  else if (sorted.isEmpty && !_waited)
                     const Padding(
                       padding: EdgeInsets.all(24),
                       child: Center(child: CircularProgressIndicator()),
                     )
+                  else if (sorted.isEmpty)
+                    _notice(scheme, s.t('sub_load_failed'))
                   else
                     for (var i = 0; i < sorted.length; i++)
                       _planCard(context, s, scheme, sorted[i],
@@ -189,6 +210,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       onPressed: _busy ? null : () => _sub.restore(),
                       icon: const Icon(Icons.restore, size: 18),
                       label: Text(s.t('sub_restore')),
+                    ),
+                  ),
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: () => _ownerUnlockDialog(context),
+                      icon: const Icon(Icons.lock_open, size: 18),
+                      label: Text(s.t('owner_unlock_title')),
                     ),
                   ),
                 ],
