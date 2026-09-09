@@ -143,7 +143,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
           const SizedBox(height: 12),
           FloatingActionButton.extended(
             heroTag: 'add_fab',
-            onPressed: () => showStandaloneReminderDialog(context),
+            onPressed: () => _showAddReminderMenu(context, s),
             icon: const Icon(Icons.add_alarm),
             label: Text(s.t('rd_new')),
           ),
@@ -233,6 +233,41 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     ),
                 ],
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// قائمة اختيار نوع التذكير عند الضغط على زرّ الإضافة (+): عاديّ أو متقدّم.
+  void _showAddReminderMenu(BuildContext context, S s) {
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.add_alarm),
+              title: Text(s.t('rd_new')),
+              subtitle: const Text('تذكير بموعد واحد أو تكرار عاديّ'),
+              onTap: () {
+                Navigator.pop(ctx);
+                showStandaloneReminderDialog(context);
+              },
+            ),
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.event_repeat),
+              title: const Text('تذكير متقدّم'),
+              subtitle:
+                  const Text('تكرار محدود العدد، أو عدّة مواعيد مخصّصة'),
+              onTap: () {
+                Navigator.pop(ctx);
+                showAdvancedReminderSheet(context);
+              },
             ),
           ],
         ),
