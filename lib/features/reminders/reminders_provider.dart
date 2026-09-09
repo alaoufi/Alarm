@@ -85,6 +85,7 @@ class RemindersProvider extends ChangeNotifier {
     int doseCount = 0,
     int courseDays = 0,
     int? color,
+    List<DateTime> customTimes = const [],
     Reminder? existing,
   }) async {
     if (existing != null) {
@@ -92,9 +93,12 @@ class RemindersProvider extends ChangeNotifier {
       await _repo.delete(existing.id!);
     }
     final notifId = _uniqueId(await _existingIds());
+    // عند وجود مواعيد مخصّصة: زمن التذكير الأساسيّ = أوّل موعد (للعرض والفرز).
+    final sortedCustom = List<DateTime>.from(customTimes)..sort();
+    final baseTime = sortedCustom.isNotEmpty ? sortedCustom.first : time;
     final reminder = Reminder(
       title: title.trim().isEmpty ? 'تنبيه' : title.trim(),
-      time: time,
+      time: baseTime,
       repeat: repeat,
       importance: importance,
       preAlerts: preAlerts,
@@ -106,6 +110,7 @@ class RemindersProvider extends ChangeNotifier {
       doseCount: doseCount,
       courseDays: courseDays,
       color: color,
+      customTimes: sortedCustom,
     );
     final id = await _repo.insert(reminder);
     await NotificationService.instance.schedule(

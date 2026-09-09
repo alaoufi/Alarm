@@ -39,6 +39,11 @@ class Reminder {
   /// لون اختياريّ للتنبيه (قيمة ARGB) — null = اللون التلقائيّ حسب المجال الزمنيّ.
   final int? color;
 
+  /// **مواعيد مخصّصة متعددة**: قائمة أزمنة صريحة، كل موعد بتاريخه ووقته. عند
+  /// امتلائها يصبح التذكير «متعدّد المواعيد المحدودة»: يرنّ في كل موعد ثم ينتهي
+  /// (تُتجاهَل قيمة [repeat] والفواصل). فارغة = تكرار عاديّ/كورس كالمعتاد.
+  final List<DateTime> customTimes;
+
   const Reminder({
     this.id,
     this.noteId,
@@ -56,10 +61,14 @@ class Reminder {
     this.doseCount = 0,
     this.courseDays = 0,
     this.color,
+    this.customTimes = const [],
   });
 
   /// تنبيه مستقلّ (غير مرتبط بملاحظة).
   bool get isStandalone => noteId == null;
+
+  /// هل هو تذكير بمواعيد مخصّصة متعددة؟
+  bool get hasCustomTimes => customTimes.isNotEmpty;
 
   Map<String, dynamic> toMap() {
     return {
@@ -79,6 +88,8 @@ class Reminder {
       'dose_count': doseCount,
       'course_days': courseDays,
       'color': color,
+      'custom_times':
+          customTimes.map((t) => t.millisecondsSinceEpoch).join(','),
     };
   }
 
@@ -104,6 +115,12 @@ class Reminder {
       doseCount: (map['dose_count'] as int?) ?? 0,
       courseDays: (map['course_days'] as int?) ?? 0,
       color: map['color'] as int?,
+      customTimes: ((map['custom_times'] as String?) ?? '')
+          .split(',')
+          .map((e) => int.tryParse(e.trim()) ?? 0)
+          .where((ms) => ms > 0)
+          .map((ms) => DateTime.fromMillisecondsSinceEpoch(ms))
+          .toList(),
     );
   }
 
@@ -124,6 +141,7 @@ class Reminder {
     int? doseCount,
     int? courseDays,
     int? color,
+    List<DateTime>? customTimes,
   }) {
     return Reminder(
       id: id ?? this.id,
@@ -142,6 +160,7 @@ class Reminder {
       doseCount: doseCount ?? this.doseCount,
       courseDays: courseDays ?? this.courseDays,
       color: color ?? this.color,
+      customTimes: customTimes ?? this.customTimes,
     );
   }
 }

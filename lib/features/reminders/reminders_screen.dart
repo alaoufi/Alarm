@@ -30,6 +30,7 @@ import 'reminder_stats_screen.dart';
 import 'reminder_templates_sheet.dart';
 import 'reminders_provider.dart';
 import 'standalone_reminder_dialog.dart';
+import 'advanced_reminder_sheet.dart';
 import 'today_dashboard_screen.dart';
 import 'voice_reminder.dart';
 
@@ -324,6 +325,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     () => go(const HelpGuideScreen())),
                 const SizedBox(height: 8),
                 _drawerLabel(context, s.t('reminder_tools')),
+                _drawerTile(context, Icons.event_repeat, 'تذكير متقدّم', () {
+                  Navigator.pop(context);
+                  showAdvancedReminderSheet(context);
+                }),
                 _drawerTile(context, Icons.dashboard_outlined,
                     s.t('today_board'), () => go(const TodayDashboardScreen())),
                 _drawerTile(context, Icons.dashboard_customize_outlined,

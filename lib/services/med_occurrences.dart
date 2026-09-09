@@ -8,8 +8,19 @@ import '../data/models/reminder.dart';
 /// - عدد جرعات محدّد [Reminder.doseCount] (> 0) أو مستمر (= 0).
 /// وإلا فالتكرار العاديّ (يومي/أسبوعي/شهري/سنوي/مرّة).
 
+/// نسخة مرتّبة تصاعديًّا من المواعيد المخصّصة (إن وُجدت).
+List<DateTime> _sortedCustom(Reminder r) {
+  final list = List<DateTime>.from(r.customTimes)..sort();
+  return list;
+}
+
 /// زمن الجرعة رقم [index] (يبدأ من 0) منذ بداية المنبّه.
 DateTime medOccurrenceAt(Reminder r, int index) {
+  // مواعيد مخصّصة متعددة: الترتيب الصريح هو المرجع.
+  if (r.customTimes.isNotEmpty) {
+    final list = _sortedCustom(r);
+    return (index >= 0 && index < list.length) ? list[index] : DateTime(9999);
+  }
   final base = r.time;
   if (r.intervalHours > 0) {
     return base.add(Duration(hours: index * r.intervalHours));
@@ -39,6 +50,12 @@ DateTime medOccurrenceAt(Reminder r, int index) {
 /// جرعات الكورس إن كان محدّدًا. محدودة بسقف أمان لتفادي أي حلقة طويلة.
 List<DateTime> medOccurrencesBetween(
     Reminder r, DateTime after, DateTime until) {
+  // مواعيد مخصّصة متعددة: أعِد ما يقع منها ضمن المدى (بعد [after] وحتى [until]).
+  if (r.customTimes.isNotEmpty) {
+    return _sortedCustom(r)
+        .where((t) => t.isAfter(after) && !t.isAfter(until))
+        .toList();
+  }
   // قصّ النهاية على آخر جرعة في كورس محدود (بعدد الجرعات أو بعدد الأيام).
   var end = until;
   if (r.doseCount > 0) {

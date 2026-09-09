@@ -15,7 +15,7 @@ class AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   static const _dbName = 'mudhakkarati.db';
-  static const _dbVersion = 20;
+  static const _dbVersion = 21;
 
   Database? _db;
   Future<Database>? _opening;
@@ -258,6 +258,7 @@ class AppDatabase {
         dose_count INTEGER NOT NULL DEFAULT 0,
         course_days INTEGER NOT NULL DEFAULT 0,
         color INTEGER,
+        custom_times TEXT NOT NULL DEFAULT '',
         FOREIGN KEY (note_id) REFERENCES notes (id) ON DELETE CASCADE
       )
     ''');
@@ -393,6 +394,11 @@ class AppDatabase {
           'ALTER TABLE reminders ADD COLUMN interval_hours INTEGER NOT NULL DEFAULT 0');
       await db.execute(
           'ALTER TABLE reminders ADD COLUMN course_days INTEGER NOT NULL DEFAULT 0');
+    }
+    if (oldVersion < 21) {
+      // مواعيد مخصّصة متعددة (قائمة أزمنة epoch-ms مفصولة بفواصل). فارغ = تكرار عاديّ.
+      await db.execute(
+          "ALTER TABLE reminders ADD COLUMN custom_times TEXT NOT NULL DEFAULT ''");
     }
   }
 

@@ -343,7 +343,8 @@ class NotificationService {
     // كورس دواء (فاصل أيام مخصّص أو عدد جرعات محدّد): لا يوجد تكرار «كل N يوم» أو
     // «أوقف بعد N» أصليّ في الإضافة ⇒ نجدول مجموعة من المواعيد القادمة يدويًّا،
     // وتُحدَّث عند كل فتح للتطبيق (ensureScheduled).
-    if (reminder.intervalDays >= 2 ||
+    if (reminder.customTimes.isNotEmpty ||
+        reminder.intervalDays >= 2 ||
         reminder.intervalHours > 0 ||
         reminder.doseCount > 0 ||
         reminder.courseDays > 0) {
@@ -455,7 +456,10 @@ class NotificationService {
       Reminder reminder, String safeTitle, String safeBody) async {
     final base = reminder.notificationId;
     final now = tz.TZDateTime.now(tz.local);
-    final limit = reminder.doseCount; // 0 = مستمر
+    // مواعيد مخصّصة ⇒ الحدّ = عددها؛ وإلّا عدد جرعات الكورس (0 = مستمر).
+    final limit = reminder.customTimes.isNotEmpty
+        ? reminder.customTimes.length
+        : reminder.doseCount;
 
     // امسح أي مواعيد سابقة لهذا الكورس (قد يكون تقلّص) قبل إعادة الجدولة.
     await _plugin.cancel(base);
