@@ -102,11 +102,16 @@ class SubscriptionService {
   Future<bool> ownerUnlock(String code) async {
     final hash = sha256.convert(utf8.encode(code.trim())).toString();
     if (hash != _ownerHash) return false;
+    await grantOwnerAccess();
+    return true;
+  }
+
+  /// فتح طارئ مباشر (بلا رمز) — يُستدعى من «ضغطة الطوارئ ١٥ ثانية». وصول دائم.
+  Future<void> grantOwnerAccess() async {
     _ownerUnlocked = true;
     _publish();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kOwnerUnlock, true);
-    return true;
   }
 
   void _publish() => access.value = _compute();
@@ -122,9 +127,18 @@ class SubscriptionService {
     _ownerUnlocked = prefs.getBool(_kOwnerUnlock) ?? false;
     _publish();
 
-    // قناة الفوترة (قد تكون غير متاحة على أجهزة بلا خدمات قوقل).
+    // مهمّ: **لا** ننتظر قناة الفوترة هنا — مكالمات قوقل بلاي قد تتأخّر أو تتعلّق
+    // على بعض الأجهزة (هواوي…) فتُجمِّد إقلاع التطبيق. نُشغّلها في الخلفية بمهلات
+    // زمنيّة، وتُحدَّث حالة الوصول عند اكتمالها. الإقلاع لا يُحجَب أبدًا.
+    unawaited(_setupBilling());
+  }
+
+  /// إعداد قناة الفوترة في الخلفية (بمهلات) — يُستدعى مرّة عند الإقلاع.
+  Future<void> _setupBilling() async {
     try {
-      storeAvailable = await _iap.isAvailable();
+      storeAvailable = await _iap
+          .isAvailable()
+          .timeout(const Duration(seconds: 6), onTimeout: () => false);
     } catch (_) {
       storeAvailable = false;
     }
@@ -136,13 +150,14 @@ class SubscriptionService {
     );
 
     await _loadProducts();
-    // استرجاع الاشتراكات الفعّالة عند الإقلاع ⇒ تفعيل آليّ إن كان مشتركًا.
     await refresh();
   }
 
   Future<void> _loadProducts() async {
     try {
-      final resp = await _iap.queryProductDetails(_productIds);
+      final resp = await _iap
+          .queryProductDetails(_productIds)
+          .timeout(const Duration(seconds: 8));
       if (resp.productDetails.isNotEmpty) {
         products.value = resp.productDetails;
       }
@@ -156,9 +171,9 @@ class SubscriptionService {
     if (!storeAvailable) return;
     _sawActiveSub = false;
     try {
-      await _iap.restorePurchases();
+      await _iap.restorePurchases().timeout(const Duration(seconds: 8));
     } catch (_) {
-      return; // تعذّر الاسترجاع (غالبًا دون إنترنت) ⇒ أبقِ الحالة المخزّنة.
+      return; // تعذّر الاسترجاع (غالبًا دون إنترنت/تعلّق) ⇒ أبقِ الحالة المخزّنة.
     }
     _restoreFinalize?.cancel();
     _restoreFinalize = Timer(const Duration(seconds: 8), () {

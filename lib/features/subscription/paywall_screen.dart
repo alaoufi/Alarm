@@ -22,6 +22,16 @@ class _PaywallScreenState extends State<PaywallScreen> {
   bool _busy = false;
   bool _waited = false; // مرّت مهلة تحميل الخطط دون نتيجة؟
   Timer? _timer;
+  Timer? _holdTimer; // مؤقّت ضغطة الطوارئ (15 ثانية).
+
+  void _startEmergencyHold(BuildContext context) {
+    _holdTimer?.cancel();
+    _holdTimer = Timer(const Duration(seconds: 15), () async {
+      await _sub.grantOwnerAccess(); // البوّابة تُغلق نفسها عند تغيّر الحالة.
+    });
+  }
+
+  void _cancelEmergencyHold() => _holdTimer?.cancel();
 
   @override
   void initState() {
@@ -35,6 +45,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _holdTimer?.cancel();
     super.dispose();
   }
 
@@ -109,7 +120,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
     return PopScope(
       canPop: !widget.blocking,
-      child: Scaffold(
+      child: Listener(
+        // ضغطة طوارئ: استمرار الضغط على الشاشة 15 ثانية يفتح التطبيق مباشرةً
+        // (مخرج مضمون للمالك إن تعذّر كل شيء آخر). لا يمنع الأزرار (استماع فقط).
+        onPointerDown: (_) => _startEmergencyHold(context),
+        onPointerUp: (_) => _cancelEmergencyHold(),
+        onPointerCancel: (_) => _cancelEmergencyHold(),
+        child: Scaffold(
         body: SafeArea(
           child: ValueListenableBuilder<List<ProductDetails>>(
             valueListenable: _sub.products,
@@ -224,6 +241,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
             },
           ),
         ),
+      ),
       ),
     );
   }
