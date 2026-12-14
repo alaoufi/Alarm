@@ -33,6 +33,9 @@ jobs:
           # أحدث Flutter يتطلب Gradle 9.3.1 على الأقل.
           sed -i 's#gradle-[0-9.]*-\(all\|bin\)\.zip#gradle-9.3.1-\1.zip#' android/gradle/wrapper/gradle-wrapper.properties
           grep distributionUrl android/gradle/wrapper/gradle-wrapper.properties
+          # ويتطلب Android Gradle Plugin 9.1.1 على الأقل.
+          sed -i 's#id("com.android.application") version "[0-9.]*"#id("com.android.application") version "9.1.1"#' android/settings.gradle.kts
+          grep com.android.application android/settings.gradle.kts
 
       - run: flutter pub get
 
