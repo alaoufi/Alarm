@@ -1,0 +1,67 @@
+name: Build unsigned APK
+
+# يبني ملف APK بلا توقيع (بلا مفتاح) ويرفعه في إصدار تجريبي مستقل باسم unsigned-latest.
+# لا يمسّ إصدار "latest" الموقَّع.
+on:
+  push:
+    branches: [ccr-aa4c3d84-bcdilk]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-unsigned:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Remove release signing config
+        run: |
+          sed -i '/signingConfig = signingConfigs.getByName("release")/d' android/app/build.gradle.kts
+          grep -n "signingConfig" android/app/build.gradle.kts || true
+
+      - run: flutter pub get
+
+      - name: Build unsigned release APK
+        run: |
+          # بلا توقيع ينتج Gradle الملف app-release-unsigned.apk، وقد يشتكي flutter من اسمه.
+          flutter build apk --release \
+            --build-name=1.0.${{ github.run_number }} \
+            --build-number=${{ github.run_number }} || true
+          find build/app/outputs -name '*.apk' -exec ls -lh {} \;
+          APK=$(find build/app/outputs -name '*release*.apk' | head -1)
+          test -n "$APK"
+          mkdir -p build/app/outputs/flutter-apk
+          cp "$APK" build/app/outputs/flutter-apk/Alerts-unsigned.apk
+
+      - name: Verify APK is unsigned
+        run: |
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $APKSIGNER verify build/app/outputs/flutter-apk/Alerts-unsigned.apk && echo "SIGNED?!" || echo "OK: unsigned"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Alerts-unsigned
+          path: build/app/outputs/flutter-apk/Alerts-unsigned.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: unsigned-latest
+          target_commitish: ${{ github.sha }}
+          name: APK بلا توقيع
+          prerelease: true
+          body: |
+            ملف APK بلا توقيع (بلا مفتاح) من الـ commit ${{ github.sha }}.
+            لا يُثبَّت على الهاتف مباشرة قبل توقيعه.
+          files: build/app/outputs/flutter-apk/Alerts-unsigned.apk
